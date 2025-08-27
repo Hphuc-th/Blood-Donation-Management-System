@@ -22,11 +22,11 @@ erDiagram
 		string height  ""  
 		float weight  ""  
 		date lastDonationdate  ""  
-		string rh_factor  ""  
+		string rhFactor  ""  
 		string eligibility  ""  
 	}
 	ORGANIZATION {
-		int org_id PK ""  
+		int orgID PK ""  
 		string name  ""  
 		string address  ""  
 		string contactPerson  ""  
@@ -34,15 +34,15 @@ erDiagram
 	}
     EVENT ||--O{STAFF:assigned
 	EVENT {
-		int event_id Pk ""  
+		int eventID Pk ""  
 		string location  ""  
 		date date  ""  
-		int required_staff  ""  
-		int expected_volume  ""  
+		int requiredStaff  ""  
+		int expectedVolume  ""  
 		enum status  ""  
 	}
 	HOSPITAL {
-		int hospital_id PK ""  
+		int hospitalID PK ""  
 		string name  ""  
 		string address  ""  
 		string contactPerson  ""  
@@ -51,25 +51,25 @@ erDiagram
     BLOOD_BANK||--o{REQUEST_FULFILLMENT:creates
     BLOOD_BANK||--o{STAFF:employ
 	BLOOD_BANK {
-		int bank_id PK ""  
+		int bankID PK ""  
 		string name  ""  
 		string address  ""  
 		string phone  ""  
 		string contactPerson  ""  
 	}
 	BLOOD_UNIT {
-		int unit_id PK ""  
+		int unitID PK ""  
 		float volume  ""  
 		enum status  ""  
-		date expiry_date  ""  
+		date expiryDate  ""  
 	}
     BLOOD_UNIT ||--o{ BLOOD_COMPONENT : "produces"
     BLOOD_COMPONENT ||--o{ REQUEST_FULFILLMENT : "allocated to"
     BLOOD_COMPONENT {
-        int component_id PK
+        int componentID PK
         string typeComponent  
         float volume
-        date expiry_date
+        date expiryDate
         enum status 
     }
     HEALTH_SCREENING }o--||STAFF:perform
@@ -97,23 +97,24 @@ erDiagram
 	}
     HOSPITAL ||--o{REQUEST:send
     REQUEST {
-    int request_id PK
-    string component_type   
-    string blood_type     
-    string rh_factor       
+    int requestID PK
+    string componentType   
+    string bloodType     
+    string rhFactor       
     float volume            
     enum status            
-    date request_date
+    date requestDate
+	string priorityLevel
     }
     REQUEST ||--o{ REQUEST_FULFILLMENT : "fulfilled by"
     REQUEST_FULFILLMENT {
-        int fulfillment_id PK
-        float volume_provided
+        int fulfillmentID PK
+        float volumeProvided
     }
     BLOOD_COLLECTION_REQUEST {
-    int collection_id PK
+    int collectionID PK
     enum status
-    date request_date
+    date requestDate
 }
     EVENT ||--o{ BLOOD_UNIT : collects
     ORGANIZATION ||--o{ BLOOD_COLLECTION_REQUEST : generates
