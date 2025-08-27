@@ -1,0 +1,19 @@
+flowchart TD
+    START([Bắt đầu])-->
+    A[Tiếp nhận yêu cầu máu từ bệnh viện] --> B[Kiểm tra kho máu]
+    B --> C{Kho máu đủ yêu cầu?}
+
+    %% Nếu đủ máu
+    C -->|Đủ| D[Chuẩn bị & xuất kho máu]
+    D --> E[Bàn giao máu cho bệnh viện]
+    E --> F[Ghi nhận thông tin giao nhận]
+    F --> G[Trạng thái: Đã điều phối]
+    G --> END
+    %% Nếu không đủ
+    C -->|Không đủ| H[Kích hoạt thông báo khẩn]
+    H --> I[Gửi thông báo đến tổ chức hiến máu]
+    I --> J[Gửi kêu gọi đến donor phù hợp]
+    J --> K[Trạng thái: Đang huy động]
+    END([Kết thúc])
+    %% Loop quay lại kiểm tra kho máu
+    K --> B

@@ -1,0 +1,13 @@
+flowchart TD
+    START([Bắt đầu])
+    A[Tổ chức tổng hợp số lượng máu đã tiếp nhận sau sự kiện]
+    B[Chọn ngân hàng máu muốn gửi]
+    D[/Nhập thông tin yêu cầu:<br/>• Tên sự kiện<br/>• Thời gian tổ chức<br/>• Địa điểm tổ chức<br/>• Số lượng theo nhóm máu<br/>• Người phụ trách + SĐT/]
+    C{Thông tin đã đầy đủ?}
+    E[Nhấn Gửi yêu cầu]
+    F[Hệ thống chuyển yêu cầu đến Ngân hàng máu]
+    G[Kết thúc quy trình]
+    END([Kết thúc])
+    START-->A --> B --> D --> C
+    C -- Không --> D
+    C -- Có --> E --> F --> G--> END

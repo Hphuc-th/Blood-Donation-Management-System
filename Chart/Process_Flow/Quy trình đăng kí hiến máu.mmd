@@ -1,0 +1,21 @@
+flowchart TD
+    START([Bắt đầu])-->
+    A[Đăng nhập hệ thống] --> B{Có tài khoản?}
+    B -- Có --> C[Xem danh sách sự kiện hiến máu]
+    B -- Không --> B1[Đăng ký tài khoản mới] --> C
+
+    C --> D[Chọn sự kiện và đăng ký]
+    D --> E{Đã có hồ sơ sức khỏe?}
+    E -- Có --> F[Kiểm tra điều kiện hiến máu]
+    E -- Chưa có --> E1[/Điền phiếu khai thông tin/] --> F
+
+    %% Ghi chú dạng document node
+    P@{ shape: doc, label: "Phiếu khai thông tin người hiến máu" }
+    P -.-> E1
+
+    F --> G{Đủ điều kiện?}
+    G -- Có --> H1[Đăng ký thành công]
+    G -- Không --> I[Thông báo lý do không đủ điều kiện]
+    END([Kết thúc])
+    I--> END
+    H1 --> END

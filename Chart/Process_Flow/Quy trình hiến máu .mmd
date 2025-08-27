@@ -1,0 +1,15 @@
+flowchart TD
+    START([Bắt đầu])-->
+    A[Check-in người hiến máu] --> B[Khám sàng lọc]
+    B --> C{Đủ điều kiện hiến máu?}
+    C -->|Có| D[Lấy máu và gắn mã túi máu]
+    C -->|Không| C1[Từ chối hiến máu & ghi nhận lý do lên hệ thống]
+    D --> E[/Ghi nhận thể tích túi máu và gắn mã định danh túi máu, mã người hiến lên hệ thống/]
+    E --> F[Kết thúc sự kiện & gửi yêu cầu đến ngân hàng máu]
+     F --> G[Ngân hàng máu xác nhận số lượng máu]
+     END([Kết thúc])
+     G --> END
+     C1 --> END
+    %% Ghi chú dạng node riêng, đẩy mũi tên chấm vào decision node
+    Note1["Đánh giá lâm sàng:huyết áp, mạch, cân nặng, xét nghiệm nhanh"]
+    Note1 -.-> C

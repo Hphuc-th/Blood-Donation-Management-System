@@ -1,0 +1,17 @@
+flowchart TD
+    START([Bắt đầu])-->
+    A[Đăng ký tài khoản tổ chức] --> B{Admin phê duyệt?}
+    B -- Hợp lệ --> C[Đăng nhập hệ thống]
+    B -- Không hợp lệ --> B1[Từ chối và thông báo lý do]
+    C --> D[Tạo sự kiện hiến máu]
+    D --> E[Gửi yêu cầu phê duyệt]
+    E --> F{Ngân hàng máu phê duyệt sự kiện?}
+
+    F -- Không --> I[Thông báo lý do, tổ chức chỉnh sửa] --> E
+    F -- Có --> G1[Phân công staff]
+
+    G1 --> G2{Đủ staff?}
+    G2 -- Có --> H[Hiển thị để người hiến máu đăng ký]
+    G2 -- Không --> J[Từ chối do thiếu nhân sự & thông báo lý do]
+    H --> END([Kết thúc])
+    J --> END

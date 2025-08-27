@@ -1,0 +1,20 @@
+flowchart TD
+    START([Bắt đầu])-->
+    A[Tiếp nhận máu từ tổ chức hiến máu] --> B[Xét nghiệm & sàng lọc]
+
+    B --> C{Túi máu đạt yêu cầu?}
+    C -->|Không đạt| C1[Hủy túi máu theo quy định]
+    C1 --> C2[Cảnh báo nội bộ hệ thống]
+    C2 --> C3[Đưa người hiến máu vào danh sách hạn chế]
+    C3 --> C4[Cập nhật hồ sơ sức khỏe người hiến máu]
+    C4 --> C5[Thông báo mật đến người hiến máu]
+
+    C -->|Đạt| D[Phân loại & xử lý túi máu]
+    D --> E[Tách thành RBC, Plasma, Platelets]
+
+    E --> F1[/Ghi nhận mã từng chế phẩm, ngày nhập, hạn dùng lên hệ thống/]
+    F1 --> F2[Bảo quản đúng điều kiện lưu trữ]
+    F2 --> G[Hoàn tất xử lý – chuyển trạng thái “Sẵn sàng sử dụng”]
+    END([Kết thúc])
+    G --> END
+    C5 --> END

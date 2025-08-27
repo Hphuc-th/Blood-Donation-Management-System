@@ -1,0 +1,129 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+	direction TB
+	ACCOUNT {
+		string accountID PK ""  
+		string userName  ""  
+		string passWord  ""  
+		string phone  ""  
+		string role  ""  
+		enum status  ""  
+	}
+	DONOR {
+		string donorID PK ""  
+		string name  ""  
+		string cccd  ""  
+		date dateOfBirth  ""  
+		string adress  ""  
+		string bloodType  ""  
+		string height  ""  
+		float weight  ""  
+		date lastDonationdate  ""  
+		string rh_factor  ""  
+		string eligibility  ""  
+	}
+	ORGANIZATION {
+		int org_id PK ""  
+		string name  ""  
+		string address  ""  
+		string contactPerson  ""  
+		string phone  ""  
+	}
+    EVENT ||--O{STAFF:assigned
+	EVENT {
+		int event_id Pk ""  
+		string location  ""  
+		date date  ""  
+		int required_staff  ""  
+		int expected_volume  ""  
+		enum status  ""  
+	}
+	HOSPITAL {
+		int hospital_id PK ""  
+		string name  ""  
+		string address  ""  
+		string contactPerson  ""  
+		string phone  ""  
+	}
+    BLOOD_BANK||--o{REQUEST_FULFILLMENT:creates
+    BLOOD_BANK||--o{STAFF:employ
+	BLOOD_BANK {
+		int bank_id PK ""  
+		string name  ""  
+		string address  ""  
+		string phone  ""  
+		string contactPerson  ""  
+	}
+	BLOOD_UNIT {
+		int unit_id PK ""  
+		float volume  ""  
+		enum status  ""  
+		date expiry_date  ""  
+	}
+    BLOOD_UNIT ||--o{ BLOOD_COMPONENT : "produces"
+    BLOOD_COMPONENT ||--o{ REQUEST_FULFILLMENT : "allocated to"
+    BLOOD_COMPONENT {
+        int component_id PK
+        string typeComponent  
+        float volume
+        date expiry_date
+        enum status 
+    }
+    HEALTH_SCREENING }o--||STAFF:perform
+	HEALTH_SCREENING {
+		int screeningID PK ""  
+		boolean hasChronicCondition  ""  
+		boolean hasInfectiousDisease  ""  
+		boolean hasTransfusion  ""  
+        boolean isUsingMedication 
+		float weight  ""  
+		int bloodPressure  ""  
+		int heartRate  ""  
+		float temperature  ""  
+		enum result  ""  
+		string staffNotes  ""  
+		date screeningDate  ""  
+	}
+	STAFF {
+		string staffID PK ""  
+		string name  ""  
+		string cccd  ""  
+		date dateOfBirth  ""  
+		string adress  ""  
+		string status  ""  
+	}
+    HOSPITAL ||--o{REQUEST:send
+    REQUEST {
+    int request_id PK
+    string component_type   
+    string blood_type     
+    string rh_factor       
+    float volume            
+    enum status            
+    date request_date
+    }
+    REQUEST ||--o{ REQUEST_FULFILLMENT : "fulfilled by"
+    REQUEST_FULFILLMENT {
+        int fulfillment_id PK
+        float volume_provided
+    }
+    BLOOD_COLLECTION_REQUEST {
+    int collection_id PK
+    enum status
+    date request_date
+}
+    EVENT ||--o{ BLOOD_UNIT : collects
+    ORGANIZATION ||--o{ BLOOD_COLLECTION_REQUEST : generates
+    BLOOD_COLLECTION_REQUEST ||--o{ BLOOD_UNIT : includes
+    BLOOD_BANK ||--o{ BLOOD_COLLECTION_REQUEST : receives
+	DONOR||--||ACCOUNT:"have"
+    STAFF||--||ACCOUNT:"have"
+	ORGANIZATION}o--o{EVENT:"create"
+	EVENT||--o{BLOOD_UNIT:"collects"
+	BLOOD_UNIT}o--o{DONOR:"donate"
+	DONOR||--o{HEALTH_SCREENING:"has"
+	EVENT||--o{HEALTH_SCREENING:"includes"
+    BLOOD_BANK ||--o{ BLOOD_COMPONENT : "manages"
