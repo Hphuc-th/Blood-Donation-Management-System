@@ -1,0 +1,53 @@
+flowchart TD
+
+%% Root
+A[Trang chủ]
+A --> Auth[Đăng nhập / Đăng ký]
+
+%% Dashboards
+Auth --> Donor[Donor Dashboard]
+Auth --> Org[Organization Dashboard]
+Auth --> Bank[Blood Bank Dashboard]
+Auth --> Hosp[Hospital Dashboard]
+Auth --> Staff[Staff Dashboard]
+Auth --> Admin[Admin Dashboard]
+
+%% Donor IA
+Donor --> D_Profile[Hồ sơ cá nhân]
+Donor --> D_Health[Hồ sơ sức khỏe]
+Donor --> D_Events[Sự kiện hiến máu]
+D_Events --> D_EventDetail[Chi tiết sự kiện]
+Donor --> D_History[Lịch sử hiến máu]
+Donor --> D_Noti[Thông báo & Cảnh báo]
+
+%% Organization IA
+Org --> O_Create[Tạo sự kiện hiến máu]
+Org --> O_List[Danh sách sự kiện]
+Org --> O_Ship[Gửi máu về ngân hàng máu]
+
+%% Blood Bank IA
+Bank --> B_Approve[Phê duyệt sự kiện]
+Bank --> B_Assign[Phân công Staff]
+Bank --> B_Process[Tiếp nhận & xử lý máu]
+B_Process --> B_Screen[Xét nghiệm & Sàng lọc]
+B_Process --> B_Store[Phân loại & Lưu trữ]
+Bank --> B_Dispatch[Điều phối máu cho bệnh viện]
+
+%% Hospital IA
+Hosp --> H_Request[Gửi yêu cầu máu]
+Hosp --> H_Track[Theo dõi yêu cầu]
+
+%% Staff IA (có DonorDetail)
+Staff --> S_EventList[Danh sách sự kiện được giao]
+S_EventList --> S_EventDetail[Chi tiết sự kiện]
+S_EventDetail --> S_Info[Thông tin sự kiện]
+S_EventDetail --> S_DonorList[Danh sách donor]
+
+%% Donor detail (container)
+S_DonorList --> S_DonorDetail[Chi tiết donor]
+S_DonorDetail --> S_Checkin[Check-in donor]
+S_DonorDetail --> S_HealthForm[Form hồ sơ sức khỏe]
+S_DonorDetail --> S_DonateForm[Form ghi nhận hiến máu]
+%% Admin IA
+Admin --> A_Accounts[Quản lý tài khoản]
+Admin --> A_Reports[Báo cáo & Thống kê]
