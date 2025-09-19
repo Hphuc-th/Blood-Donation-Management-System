@@ -38,7 +38,8 @@ erDiagram
 		string location  ""  
 		date date  ""  
 		int requiredStaff  ""  
-		int expectedVolume  ""  
+		int expectedVolume  "" 
+		int expectDonors  "" 
 		enum status  ""  
 	}
 	HOSPITAL {
@@ -62,6 +63,7 @@ erDiagram
 		float volume  ""  
 		enum status  ""  
 		date expiryDate  ""  
+		string bloodType  ""
 	}
     BLOOD_UNIT ||--o{ BLOOD_COMPONENT : "produces"
     BLOOD_COMPONENT ||--o{ REQUEST_FULFILLMENT : "allocated to"
@@ -70,7 +72,8 @@ erDiagram
         string typeComponent  
         float volume
         date expiryDate
-        enum status 
+        enum status
+		string nameRecipient 
     }
     HEALTH_SCREENING }o--||STAFF:perform
 	HEALTH_SCREENING {
@@ -128,3 +131,23 @@ erDiagram
 	DONOR||--o{HEALTH_SCREENING:"has"
 	EVENT||--o{HEALTH_SCREENING:"includes"
     BLOOD_BANK ||--o{ BLOOD_COMPONENT : "manages"
+ EVENT_STAFF {
+        int eventStaffID PK
+        int eventID FK
+        string staffID FK
+        string roleAssigned
+        date assignedDate
+    }
+
+    EVENT ||--o{ EVENT_STAFF : "has"
+    STAFF ||--o{ EVENT_STAFF : "assigned to"
+	 DONOR_EVENT {
+        int donorEventID PK
+        string donorID FK
+        int eventID FK
+        date registrationDate
+        enum status  "registered, attended, cancelled"
+    }
+
+    DONOR ||--o{ DONOR_EVENT : "registers"
+    EVENT ||--o{ DONOR_EVENT : "receives"

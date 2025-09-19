@@ -1,0 +1,11 @@
+const express = require("express");
+const router = express.Router();
+const admin = require("../controllers/adminController.js");
+router.get("/getAccounts", admin.findAllAccounts);
+router.patch("/deleteAccounts/:id", admin.inactiveAccount);
+router.get("/countDonors", admin.countDonnors);
+router.get("/countBloodUnits", admin.CountBloodUnits);
+router.get("/getRequests", admin.getRequests);
+router.get("/countRequests", admin.countRequests);
+router.get("/countEventByStatus", admin.countEventByStatus);
+module.exports = router;
