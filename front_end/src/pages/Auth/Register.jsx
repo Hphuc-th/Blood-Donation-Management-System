@@ -554,7 +554,7 @@ const Register = () => {
                 details={details}
                 setDetails={setDetails}
                 onBack={() => setStep(2)}
-                onSubmit={handleSubmit} // gọi API /api/register
+                // onSubmit={handleSubmit} // gọi API /api/register
               />
             )}
 
@@ -563,7 +563,7 @@ const Register = () => {
                 details={details}
                 setDetails={setDetails}
                 onBack={() => setStep(2)}
-                onSubmit={handleSubmit}
+                // onSubmit={handleSubmit}
               />
             )}
 
@@ -572,7 +572,7 @@ const Register = () => {
                 details={details}
                 setDetails={setDetails}
                 onBack={() => setStep(2)}
-                onSubmit={handleSubmit}
+                // onSubmit={handleSubmit}
               />
             )}
             <div className="flex justify-end">

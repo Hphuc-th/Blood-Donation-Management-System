@@ -24,9 +24,9 @@ export default function SidebarAdmin({ activeTab, setActiveTab }) {
             viewBox="0 0 20 20"
             xmlns="http://www.w3.org/2000/svg">
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-              clip-rule="evenodd"></path>
+              clipRule="evenodd"></path>
           </svg>
         </button>
         <div
@@ -36,7 +36,7 @@ export default function SidebarAdmin({ activeTab, setActiveTab }) {
           // @click.away="sidenav = false"
         >
           <div className="space-y-6 md:space-y-10 mt-10">
-            <div class="h-6">
+            <div className="h-6">
               <i
                 className="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times dark:text-white text-slate-400 xl:hidden"
                 sidenav-close></i>
@@ -85,9 +85,9 @@ export default function SidebarAdmin({ activeTab, setActiveTab }) {
                   viewBox="0 0 20 20"
                   xmlns="http://www.w3.org/2000/svg">
                   <path
-                    fill-rule="evenodd"
+                    fillRule="evenodd"
                     d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                    clip-rule="evenodd"></path>
+                    clipRule="evenodd"></path>
                 </svg>
               </button>
             </div>

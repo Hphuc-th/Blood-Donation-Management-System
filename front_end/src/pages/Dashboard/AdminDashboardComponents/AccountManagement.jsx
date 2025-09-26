@@ -1,12 +1,43 @@
 import React, { useState, useEffect } from "react";
-
+import DonorForm from "../../Form/DonorForm";
+import HospitalForm from "../../Form/HospitalForm";
+import OrganizationForm from "../../Form/OrganizationForm";
 export default function UsersManagement() {
+  const [details, setDetails] = useState({});
   const [searchTerm, setSearchTerm] = useState("");
   const [filterRole, setFilterRole] = useState("all");
   const [accounts, setAccounts] = useState([]);
-
   const [deletingId, setDeletingId] = useState(null);
-
+  const [roleEditting, setRoleEditting] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isEditting, setIsEditting] = useState(false);
+  const [userName, setUserName] = useState();
+  const limit = 5;
+  const [totalPage, setTotalPage] = useState();
+  const [accountID, setAccountID] = useState();
+  async function handleEdit(id, role) {
+    setIsEditting(true);
+    setRoleEditting(role.toLowerCase());
+    setAccountID(id);
+    setUserName();
+  }
+  async function handleSave() {
+    console.log(details);
+    console.log("sucess edit ");
+    console.log(accountID);
+    try {
+      await fetch("http://localhost:5000/admin/SaveUserAfterEdit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ accountID, details }),
+      });
+    } catch (e) {
+      console.error("Save failed:", e);
+      alert("Save thất bại.");
+    }
+  }
   async function handleDelete(id) {
     if (
       !window.confirm(
@@ -17,7 +48,7 @@ export default function UsersManagement() {
 
     setDeletingId(id);
 
-    // 👇 Optimistic update: đổi status sang "Inactive" để hàng biến mất nếu bạn chỉ hiển thị Active
+    //  Optimistic update: đổi status sang "Inactive" để hàng biến mất nếu bạn chỉ hiển thị Active
     setAccounts((prev) =>
       prev.map((a) => (a.accountID === id ? { ...a, status: "Inactive" } : a))
     );
@@ -31,7 +62,7 @@ export default function UsersManagement() {
         }
       );
       if (!res.ok) {
-        // 🔁 Revert nếu lỗi
+        // Revert nếu lỗi
         setAccounts((prev) =>
           prev.map((a) => (a.accountID === id ? { ...a, status: "Active" } : a))
         );
@@ -64,24 +95,30 @@ export default function UsersManagement() {
     getAccounts();
   }, []);
 
-  const getAccounts = async () => {
+  const getAccounts = async (page = 1) => {
     try {
-      const res = await fetch("http://localhost:5000/admin/getAccounts", {
-        headers: { Accept: "application/json" },
-      });
+      const res = await fetch(
+        `http://localhost:5000/admin/getAccountPagination?page=${page}&limit=${limit}`,
+        { headers: { Accept: "application/json" } }
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const body = await res.json();
-
-      setAccounts(body);
+      setTotalPage(body.totalPages);
+      setAccounts(body.data);
     } catch (err) {
       console.error("Error fetching accounts:", err);
     }
   };
 
+  // gọi API khi page thay đổi
+  useEffect(() => {
+    getAccounts(currentPage);
+  }, [currentPage]);
+
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-lg shadow p-6">
+    <div className="relative space-y-6">
+      <div className="bg-white rounded-lg shadow p-6 z-0">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold text-gray-900">
             Account Management
@@ -177,7 +214,11 @@ export default function UsersManagement() {
                     {accounts.email}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button className="text-blue-600 hover:text-blue-900 mr-3">
+                    <button
+                      className="text-blue-600 hover:text-blue-900 mr-3"
+                      onClick={() =>
+                        handleEdit(accounts.accountID, accounts.role)
+                      }>
                       Edit
                     </button>
                     <button
@@ -198,21 +239,79 @@ export default function UsersManagement() {
             Showing {filteredUsers.length} of {accounts.length} users
           </div>
           <div className="flex space-x-2">
-            <button className="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+            <button
+              className="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50"
+              onClick={() => {
+                if (currentPage > 1) setCurrentPage(currentPage - 1);
+              }}>
               Previous
             </button>
-            <button className="px-3 py-1 bg-blue-500 text-white rounded-md text-sm">
-              1
-            </button>
             <button className="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
-              2
+              {currentPage}
             </button>
-            <button className="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50">
+            <button
+              className="px-3 py-1 border border-gray-300 rounded-md text-sm hover:bg-gray-50"
+              onClick={() => {
+                if (currentPage < totalPage) setCurrentPage(currentPage + 1);
+              }}>
               Next
             </button>
           </div>
         </div>
       </div>
+      {isEditting === true && (
+        <div
+          className="fixed inset-0 bg-opacity-50 flex items-center justify-center z-40"
+          style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+          onClick={() => setIsEditting(false)} // bấm ra ngoài thì tắt
+        >
+          {/* Ngăn không cho click trong modal bị nổi bọt ra overlay */}
+          <div id="formEdit" className="flex flex-row gap-0.5">
+            <div
+              className="relative space-y-6 z-50 px-15 py-10 rounded-lg shadow-lg "
+              style={{ background: "white", width: "1200px" }}
+              onClick={(e) => e.stopPropagation()}>
+              <h1>Detail Infomation</h1>
+              {roleEditting === "donor" && (
+                <DonorForm
+                  details={details}
+                  setDetails={setDetails}
+                  accountID={accountID}
+                />
+              )}
+
+              {roleEditting === "hospital" && (
+                <HospitalForm
+                  details={details}
+                  setDetails={setDetails}
+                  accountID={accountID}
+                />
+              )}
+
+              {roleEditting === "organization" && (
+                <OrganizationForm
+                  details={details}
+                  setDetails={setDetails}
+                  accountID={accountID}
+                />
+              )}
+
+              <div className="flex justify-end">
+                <button
+                  className="btn btn-xs sm:btn-sm md:btn-md lg:btn-lg xl:btn-xl mt-5"
+                  style={{ backgroundColor: "#356efc", color: "white" }}
+                  type="submit">
+                  <span
+                    className="mr-[0.5px]"
+                    onClick={() => handleSave(accountID)}>
+                    Save
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

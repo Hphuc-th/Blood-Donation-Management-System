@@ -6,9 +6,36 @@ import { useState, useEffect } from "react";
 export default function DashboardOverview() {
   const [donor, setDonor] = useState(0);
   const [bloodUnit, setBloodUnit] = useState(0);
-  const [requests,setRequests]=useState(0);
-  const [event,setEvent]=useState(0);
-  
+  const [requests, setRequests] = useState(0);
+  const [event, setEvent] = useState(0);
+  const fetchDashboardData = async () => {
+    try {
+      const baseUrl = "http://localhost:5000/admin";
+
+      const [donorRes, bloodUnitRes, countRequestsRes, countEventsRes] =
+        await Promise.all([
+          fetch(`${baseUrl}/countDonors`).then((res) => res.json()),
+          fetch(`${baseUrl}/countBloodUnits`).then((res) => res.json()),
+          fetch(`${baseUrl}/countRequestsPending`).then((res) => res.json()),
+          fetch(`${baseUrl}/countEventByStatus?status=active`).then((res) =>
+            res.json()
+          ),
+        ]);
+
+      // tuỳ backend trả về key gì thì map cho đúng
+      setDonor(donorRes.count || 0);
+      setBloodUnit(bloodUnitRes.count || 0);
+      setRequests(countRequestsRes.count || 0);
+      setEvent(countEventsRes.count || 0);
+    } catch (error) {
+      console.error("Lỗi khi load dữ liệu dashboard:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
@@ -22,7 +49,7 @@ export default function DashboardOverview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-blue-100">Total Donors</p>
-                <p className="text-3xl font-bold">1,234</p>
+                <p className="text-3xl font-bold">{donor}</p>
               </div>
               <div className="bg-blue-400 rounded-full p-3">
                 <svg
@@ -39,7 +66,7 @@ export default function DashboardOverview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-green-100">Blood Units Available</p>
-                <p className="text-3xl font-bold">456</p>
+                <p className="text-3xl font-bold">{bloodUnit}</p>
               </div>
               <div className="bg-green-400 rounded-full p-3">
                 <svg
@@ -60,7 +87,7 @@ export default function DashboardOverview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-yellow-100">Pending Requests</p>
-                <p className="text-3xl font-bold">78</p>
+                <p className="text-3xl font-bold">{requests}</p>
               </div>
               <div className="bg-yellow-400 rounded-full p-3">
                 <svg
@@ -81,7 +108,7 @@ export default function DashboardOverview() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-red-100">Active Events</p>
-                <p className="text-3xl font-bold">12</p>
+                <p className="text-3xl font-bold">{event}</p>
               </div>
               <div className="bg-red-400 rounded-full p-3">
                 <svg
@@ -103,7 +130,7 @@ export default function DashboardOverview() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-gray-50 rounded-lg p-6">
             <h3 className="text-lg font-semibold mb-4">
-              Blood Donations by Month
+              Monthly Blood Donation Volume by Blood Type
             </h3>
             <div className="h-85 bg-white rounded border flex items-center justify-center">
               <StackedChart width="640" />
@@ -112,7 +139,7 @@ export default function DashboardOverview() {
 
           <div className="bg-gray-50 rounded-lg p-6">
             <h3 className="text-lg font-semibold mb-4">
-              Blood Type Distribution
+              Events Held per Month 
             </h3>
             <div className="h-85 bg-white rounded border flex items-center justify-center">
               <SplineChart width="640" />

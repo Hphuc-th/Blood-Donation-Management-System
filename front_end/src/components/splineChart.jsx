@@ -1,61 +1,66 @@
-import React from "react";
-import ApexCharts from "apexcharts";
+import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
+
 const SplineChart = ({ width = "100%" }) => {
-  const [state] = React.useState({
-    series: [
-      {
-        name: "Blood A",
-        data: [31, 40, 28, 51, 42, 109, 100],
-      },
-      {
-        name: "Blood B",
-        data: [11, 32, 45, 32, 34, 52, 41],
-      },
-    ],
+  const [chartData, setChartData] = useState({
+    series: [{ name: "Events", data: [] }],
     options: {
-      chart: {
-        height: 350,
-        type: "area",
-      },
-      dataLabels: {
-        enabled: false,
-      },
-      stroke: {
-        curve: "smooth",
-      },
+      chart: { height: 350, type: "area" },
+      dataLabels: { enabled: false },
+      stroke: { curve: "smooth" },
       xaxis: {
-        type: "datetime",
-        categories: [
-          "2018-09-19T00:00:00.000Z",
-          "2018-09-19T01:30:00.000Z",
-          "2018-09-19T02:30:00.000Z",
-          "2018-09-19T03:30:00.000Z",
-          "2018-09-19T04:30:00.000Z",
-          "2018-09-19T05:30:00.000Z",
-          "2018-09-19T06:30:00.000Z",
-        ],
+        categories: [], // tháng sẽ load từ API
+      },
+      yaxis: {
+        min: 0, 
       },
       tooltip: {
-        x: {
-          format: "dd/MM/yy HH:mm",
-        },
+        x: { format: "MM/yyyy" },
       },
     },
   });
 
+  // Gọi API khi component mount
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const res = await fetch(
+          "http://localhost:5000/admin/getNumberOfEventByMonth"
+        );
+        const json = await res.json();
+
+        // Giả sử dữ liệu nằm trong json.data
+        const input = json.data;
+
+        // Xử lý dữ liệu cho chart
+        const categories = input.map((item) => item.month);
+        const data = input.map((item) => item.total_events);
+
+        setChartData((prev) => ({
+          ...prev,
+          series: [{ name: "Events", data }],
+          options: {
+            ...prev.options,
+            xaxis: { ...prev.options.xaxis, categories },
+          },
+        }));
+      } catch (error) {
+        console.error("Error loading chart data:", error);
+      }
+    }
+
+    fetchData();
+  }, []);
+
   return (
     <div>
-      <div id="chart">
-        <ReactApexChart
-          options={state.options}
-          series={state.series}
-          type="area"
-          height={410}
-          width={width}
-        />
-      </div>
-      <div id="html-dist"></div>
+      <ReactApexChart
+        options={chartData.options}
+        series={chartData.series}
+        type="area"
+        height={410}
+        width={width}
+      />
     </div>
   );
 };

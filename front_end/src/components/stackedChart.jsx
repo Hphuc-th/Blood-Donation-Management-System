@@ -1,66 +1,97 @@
-import React from "react";
-import ApexCharts from "apexcharts";
+import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
-import { useState } from "react";
+
+async function fetchChartData() {
+  const res = await fetch("http://localhost:5000/admin/getBloodByMonth");
+  const json = await res.json();
+
+  const input = json.data;
+
+  // Gom nhóm máu (A+/A- → A, B+/B- → B)
+  function normalizeType(type) {
+    if (type.startsWith("A") && !type.startsWith("AB")) return "A";
+    if (type.startsWith("B") && !type.startsWith("AB")) return "B";
+    if (type.startsWith("O")) return "O";
+    if (type.startsWith("AB")) return "AB";
+    return type;
+  }
+
+  // Danh sách tháng từ API
+  const months = input.map((item) => item.month);
+
+  const mainTypes = ["A", "B", "O", "AB"];
+
+  const series = mainTypes.map((type) => ({
+    name: `BLOOD ${type}`,
+    data: months.map((m) => {
+      const monthData = input.find((item) => item.month === m);
+      if (!monthData) return 0;
+      return monthData.blood_types
+        .filter((bt) => normalizeType(bt.blood_type) === type)
+        .reduce((sum, bt) => sum + bt.volume, 0);
+    }),
+  }));
+
+  return { series, months };
+}
+
+function getLast6Months() {
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const label = `${String(d.getMonth() + 1).padStart(
+      2,
+      "0"
+    )}/${d.getFullYear()}`;
+    months.push(label);
+  }
+  return months;
+}
+
 const StackedChart = ({ width = "100%" }) => {
-  const [state] = useState({
-    series: [
-      { name: "PRODUCT A", data: [44, 55, 41, 67, 22, 43] },
-      { name: "PRODUCT B", data: [13, 23, 20, 8, 13, 27] },
-      { name: "PRODUCT C", data: [11, 17, 15, 15, 21, 14] },
-      { name: "PRODUCT D", data: [21, 7, 25, 13, 22, 8] },
-    ],
-    options: {
-      chart: {
-        type: "bar",
-        height: 350,
-        stacked: true,
-        toolbar: { show: true },
-        zoom: { enabled: true },
-      },
-      responsive: [
-        {
-          breakpoint: 480,
-          options: {
-            legend: { position: "bottom", offsetX: -10, offsetY: 0 },
-          },
-        },
-      ],
-      plotOptions: {
-        bar: {
-          horizontal: false,
-          borderRadius: 10,
-          borderRadiusApplication: "end",
-          borderRadiusWhenStacked: "last",
-          dataLabels: {
-            total: {
-              enabled: true,
-              style: { fontSize: "13px", fontWeight: 900 },
-            },
-          },
-        },
-      },
-      xaxis: {
-        type: "datetime",
-        categories: [
-          "01/01/2011 GMT",
-          "01/02/2011 GMT",
-          "01/03/2011 GMT",
-          "01/04/2011 GMT",
-          "01/05/2011 GMT",
-          "01/06/2011 GMT",
-        ],
-      },
-      legend: { position: "right", offsetY: 40 },
-      fill: { opacity: 1 },
+  const [series, setSeries] = useState([]);
+  const [categories, setCategories] = useState(getLast6Months());
+
+  useEffect(() => {
+    fetchChartData().then((data) => {
+      setSeries(data.series);
+      setCategories(data.months); // 👈 nếu muốn lấy tháng từ API
+    });
+  }, []);
+
+  const options = {
+    chart: {
+      type: "bar",
+      height: 350,
+      stacked: true,
+      toolbar: { show: true },
+      zoom: { enabled: true },
     },
-  });
+    plotOptions: {
+      bar: {
+        horizontal: false,
+        borderRadius: 10,
+        borderRadiusApplication: "end",
+        borderRadiusWhenStacked: "last",
+        dataLabels: {
+          total: {
+            enabled: true,
+            style: { fontSize: "13px", fontWeight: 900 },
+          },
+        },
+      },
+    },
+    xaxis: { categories },
+    legend: { position: "right", offsetY: 40 },
+    fill: { opacity: 1 },
+  };
 
   return (
     <div>
       <ReactApexChart
-        options={state.options}
-        series={state.series}
+        options={options}
+        series={series}
         type="bar"
         height={410}
         width={width}

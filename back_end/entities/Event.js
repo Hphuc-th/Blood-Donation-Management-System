@@ -20,7 +20,6 @@ module.exports = new EntitySchema({
     location: { type: "varchar", length: 255, nullable: true },
     startDate: { type: "date", nullable: false },
     endDate: { type: "date", nullable: false },
-    date: { type: "date", nullable: true },
     requiredStaff: { type: "int", nullable: true },
     expectedVolume: { type: "int", nullable: true },
     status: {

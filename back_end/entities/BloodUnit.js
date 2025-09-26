@@ -27,12 +27,12 @@ module.exports = new EntitySchema({
   },
 
   relations: {
-    // event: {
-    //   type: "many-to-one",
-    //   target: "Event",
-    //   joinColumn: { name: "eventID" },
-    //   inverseSide: "bloodUnits",
-    // },
+    event: {
+      type: "many-to-one",
+      target: "Event",
+      joinColumn: { name: "eventID" },
+      inverseSide: "bloodUnits",
+    },
     donor: {
       type: "many-to-one",
       target: "Donor",
