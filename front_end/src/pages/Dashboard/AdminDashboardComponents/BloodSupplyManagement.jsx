@@ -1,19 +1,70 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function BloodSupplyManagement() {
   const [selectedBloodType, setSelectedBloodType] = useState("all");
-
+  const [bloodTypes, setBloodTypes] = useState([]);
   // Mock data
-  const bloodTypes = [
-    { type: "A+", available: 45, used: 12, total: 57 },
-    { type: "A-", available: 23, used: 8, total: 31 },
-    { type: "B+", available: 38, used: 15, total: 53 },
-    { type: "B-", available: 19, used: 6, total: 25 },
-    { type: "AB+", available: 12, used: 4, total: 16 },
-    { type: "AB-", available: 8, used: 2, total: 10 },
-    { type: "O+", available: 67, used: 25, total: 92 },
-    { type: "O-", available: 34, used: 12, total: 46 },
-  ];
+  // const bloodTypes = [
+  //   { type: "A+", available: 45, used: 12, total: 57 },
+  //   { type: "A-", available: 23, used: 8, total: 31 },
+  //   { type: "B+", available: 38, used: 15, total: 53 },
+  //   { type: "B-", available: 19, used: 6, total: 25 },
+  //   { type: "AB+", available: 12, used: 4, total: 16 },
+  //   { type: "AB-", available: 8, used: 2, total: 10 },
+  //   { type: "O+", available: 67, used: 25, total: 92 },
+  //   { type: "O-", available: 34, used: 12, total: 46 },
+  // ];
+  useEffect(() => {
+    const fetchBloodReport = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/admin/getBloodReport", {
+          headers: { Accept: "application/json" },
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+
+        console.log("Blood report:", data);
+
+        // Các nhóm máu chuẩn
+        const allTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+        // Gom dữ liệu API
+        const reportMap = data.bloodInf.reduce((accumulator, item) => {
+          const type = item["blood type"];
+          const unit = parseInt(item.unit, 10);
+          const total = parseInt(item.total, 10);
+
+          if (!accumulator[type]) {
+            accumulator[type] = { type, available: 0, used: 0, total: 0 };
+          }
+
+          if (item.status === "available") {
+            accumulator[type].available += unit;
+          } else if (item.status === "used") {
+            accumulator[type].used += unit;
+          }
+
+          // Luôn cập nhật total (cùng giá trị trong API)
+          accumulator[type].total = total;
+
+          return accumulator;
+        }, {});
+
+        // Bổ sung những nhóm không có trong API
+        const bloodReport = allTypes.map(
+          (type) => reportMap[type] || { type, available: 0, used: 0, total: 0 }
+        );
+
+        setBloodTypes(bloodReport);
+      } catch (err) {
+        console.error("Fetch failed:", err);
+      }
+    };
+
+    fetchBloodReport();
+  }, []);
 
   const recentTransactions = [
     {
@@ -67,7 +118,7 @@ export default function BloodSupplyManagement() {
             <button
               className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-200"
               style={{
-                backgroundColor: "#22c55e", 
+                backgroundColor: "#22c55e",
               }}>
               Add Blood Stock
             </button>
@@ -139,7 +190,10 @@ export default function BloodSupplyManagement() {
                   <div
                     className="bg-blue-500 h-2 rounded-full"
                     style={{
-                      width: `${(blood.available / blood.total) * 100}%`,
+                      width:
+                        blood.total > 0
+                          ? `${(blood.available / blood.total) * 100}%`
+                          : "0%",
                     }}></div>
                 </div>
               </div>

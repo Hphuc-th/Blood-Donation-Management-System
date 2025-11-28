@@ -302,6 +302,23 @@ const SavetheUser = async (req, res) => {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
+const getBloodReport = async (req, res) => {
+  try {
+    const bloodInf = await bloodUnitRepo
+      .createQueryBuilder("blood_unit")
+      .select("blood_type", "blood type")
+      .addSelect("status", "status")
+      .addSelect("count(*) as unit")
+      .addSelect("sum(count(*)) over (partition by blood_type)", "total")
+      .groupBy("blood_type")
+      .addGroupBy("status")
+      .getRawMany();
+    return res.status(200).json({ bloodInf });
+  } catch (error) {
+    console.error("Get blood information failed", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
 
 module.exports = {
   findAllAccounts,
@@ -318,4 +335,5 @@ module.exports = {
   getHospitalByAccountID,
   getOrgByAccountID,
   SavetheUser,
+  getBloodReport,
 };

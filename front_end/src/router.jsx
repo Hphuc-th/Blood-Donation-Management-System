@@ -9,7 +9,7 @@ import AuthLayout from "./pages/Layout/AuthLayout";
 // Pages - Public
 import HomePage from "./pages/home/HomePage";
 import EventListPage from "./pages/eventListPage";
-import NewsPage from "./pages/NewsPage";
+import NewspaperPage from "./pages/NewspaperPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 
@@ -34,8 +34,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminDashboardLayout /> },
       { path: "events", element: <EventListPage /> },
-      { path: "news", element: <NewsPage /> },
-      { path: "about", element: <AboutPage /> },
+      { path: "news", element: <NewspaperPage /> },
       { path: "contact", element: <ContactPage /> },
       { path: "redirect", element: <RoleRedirect /> },
     ],

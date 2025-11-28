@@ -15,4 +15,5 @@ router.get("/getDonorByAccountID", admin.getDonorByAccountID);
 router.get("/getHospitalByAccountID", admin.getHospitalByAccountID);
 router.get("/getOrganizationByAccountID", admin.getOrgByAccountID);
 router.post("/SaveUserAfterEdit", admin.SavetheUser);
+router.get("/getBloodReport",admin.getBloodReport)
 module.exports = router;
